@@ -436,17 +436,11 @@ function renderProducts(){
             ${p.sizes.slice(0,4).map(s => `<span class="size-chip">${s}</span>`).join("")}
             ${p.sizes.length > 4 ? `<span class="size-chip">+${p.sizes.length-4}</span>` : ""}
           </div>
-          <button class="add-btn" onclick="event.stopPropagation(); quickAdd(${p.id})">কার্টে যোগ করুন</button>
+          <button class="add-btn" onclick="event.stopPropagation(); openModal(${p.id})">কার্টে যোগ করুন</button>
         </div>
       </div>
     `;
   }).join("");
-}
-
-// ============ QUICK ADD ============
-function quickAdd(id){
-  const p = PRODUCTS.find(x => x.id === id);
-  addToCart(p, p.sizes[Math.floor(p.sizes.length/2)], p.colors[0].name);
 }
 
 // ============ CART ============
