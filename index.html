@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fashion Hub BD — জামা ও পোশাক</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Hind Siliguri',sans-serif;background:#f5f5f5;color:#222;line-height:1.6}
+  a{text-decoration:none;color:inherit}
+
+  /* ===== TOP BAR ===== */
+  .topbar{background:#e63946;color:#fff;padding:.5rem 1rem;font-size:.82rem;text-align:center}
+  .topbar b{background:#fff;color:#e63946;padding:.1rem .5rem;border-radius:4px;font-size:.75rem;margin-right:.4rem}
+
+  /* ===== HEADER ===== */
+  header{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:0;z-index:100}
+  .header-top{max-width:1300px;margin:0 auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:1.5rem}
+  .logo{font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:700;color:#e63946;letter-spacing:-.5px;white-space:nowrap}
+  .logo span{color:#222}
+  .search{flex:1;position:relative;max-width:500px}
+  .search input{width:100%;padding:.7rem 1rem .7rem 2.6rem;border:1px solid #ddd;border-radius:8px;font-size:.95rem;font-family:inherit;background:#fafafa}
+  .search input:focus{outline:2px solid #e63946;border-color:transparent;background:#fff}
+  .search::before{content:'🔍';position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:.95rem;opacity:.6}
+  .header-actions{display:flex;gap:.5rem;margin-left:auto}
+  .icon-btn{background:none;border:none;cursor:pointer;padding:.5rem .8rem;border-radius:8px;font-size:.85rem;display:flex;align-items:center;gap:.4rem;position:relative;transition:.2s;font-family:inherit;color:#222}
+  .icon-btn:hover{background:#f5f5f5}
+  .icon-btn .emoji{font-size:1.3rem}
+  .icon-btn .count{position:absolute;top:2px;right:0;background:#e63946;color:#fff;font-size:.65rem;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:0 4px}
+
+  /* ===== CATEGORY NAV ===== */
+  .cat-nav{background:#fff;border-top:1px solid #eee;overflow-x:auto;scrollbar-width:none}
+  .cat-nav::-webkit-scrollbar{display:none}
+  .cat-nav-inner{max-width:1300px;margin:0 auto;padding:.6rem 1.5rem;display:flex;gap:1.8rem;white-space:nowrap}
+  .cat-nav a{font-size:.88rem;color:#555;padding:.3rem 0;border-bottom:2px solid transparent;transition:.2s;cursor:pointer}
+  .cat-nav a:hover,.cat-nav a.active{color:#e63946;border-color:#e63946}
+
+  /* ===== HERO BANNER ===== */
+  .hero{background:linear-gradient(120deg,#1d3557 0%,#457b9d 60%,#e63946 100%);color:#fff;padding:3rem 1.5rem;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.15),transparent 50%)}
+  .hero-content{position:relative;max-width:700px;margin:0 auto}
+  .hero h1{font-family:'Poppins',sans-serif;font-size:clamp(1.6rem,4vw,2.5rem);font-weight:700;margin-bottom:.6rem}
+  .hero p{opacity:.9;margin-bottom:1.5rem;font-size:1.05rem}
+  .hero .btn{display:inline-block;background:#fff;color:#e63946;padding:.8rem 2rem;border-radius:50px;font-weight:700;font-size:.95rem;transition:.3s}
+  .hero .btn:hover{background:#ffe0e3;transform:translateY(-2px)}
+
+  /* ===== MAIN CONTAINER ===== */
+  .container{max-width:1300px;margin:0 auto;padding:1.5rem}
+
+  /* ===== CATEGORIES ROW ===== */
+  .section-title{font-family:'Poppins',sans-serif;font-size:1.2rem;font-weight:600;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:.5rem}
+  .section-title::before{content:'';width:4px;height:20px;background:#e63946;border-radius:2px}
+
+  /* ===== PRODUCT GRID ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+  .product{background:#fff;border-radius:10px;overflow:hidden;transition:.25s;position:relative;display:flex;flex-direction:column;cursor:pointer}
+  .product:hover{box-shadow:0 8px 25px rgba(0,0,0,.12);transform:translateY(-4px)}
+  .product-img{position:relative;background:#f0f0f0;aspect-ratio:3/4;overflow:hidden}
+  .product-img img{width:100%;height:100%;object-fit:cover;transition:.4s}
+  .product:hover .product-img img{transform:scale(1.06)}
+  .discount-badge{position:absolute;top:8px;left:8px;background:#e63946;color:#fff;font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:4px}
+  .new-badge{position:absolute;top:8px;right:8px;background:#2a9d8f;color:#fff;font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:4px}
+  .wish-btn{position:absolute;bottom:8px;right:8px;background:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;transition:.2s}
+  .wish-btn:hover{background:#ffe0e3;transform:scale(1.1)}
+  .wish-btn.active{color:#e63946}
+
+  .product-info{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;flex:1}
+  .brand{font-size:.72rem;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.2rem}
+  .name{font-size:.92rem;font-weight:500;margin-bottom:.4rem;line-height:1.35;color:#222;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+  .price-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+  .price{font-size:1.05rem;font-weight:700;color:#e63946}
+  .old-price{font-size:.8rem;color:#999;text-decoration:line-through}
+  .rating{display:flex;align-items:center;gap:.2rem;font-size:.75rem;color:#666;margin-bottom:.7rem}
+  .rating .star{color:#ffc107}
+  .rating .count{color:#999}
+
+  .size-row{display:flex;gap:.25rem;flex-wrap:wrap;margin-bottom:.7rem}
+  .size-chip{border:1px solid #ddd;border-radius:4px;padding:.1rem .4rem;font-size:.7rem;color:#555;background:#fff}
+  .size-chip.active{background:#e63946;color:#fff;border-color:#e63946}
+
+  .add-btn{background:#e63946;color:#fff;border:none;padding:.6rem;border-radius:6px;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;transition:.2s;margin-top:auto;width:100%}
+  .add-btn:hover{background:#c1121f}
+
+  /* ===== CART SIDEBAR ===== */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:500}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .cart-panel{position:fixed;top:0;right:-420px;width:100%;max-width:420px;height:100vh;background:#fff;z-index:600;transition:.3s;display:flex;flex-direction:column}
+  .cart-panel.show{right:0}
+  .cart-head{padding:1.2rem 1.5rem;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+  .cart-head h2{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:600}
+  .cart-head button{background:none;border:none;font-size:1.5rem;cursor:pointer;color:#666}
+  .cart-body{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+  .cart-item{display:flex;gap:.8rem;padding:.8rem 0;border-bottom:1px solid #f0f0f0}
+  .cart-item img{width:70px;height:85px;object-fit:cover;border-radius:6px}
+  .cart-item-info{flex:1;min-width:0}
+  .cart-item-info h4{font-size:.88rem;font-weight:500;margin-bottom:.2rem}
+  .cart-item-info .meta{font-size:.75rem;color:#888;margin-bottom:.3rem}
+  .cart-item-info .ci-price{color:#e63946;font-weight:700;font-size:.95rem}
+  .qty{display:flex;align-items:center;gap:.4rem;margin-top:.3rem}
+  .qty button{width:24px;height:24px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  .qty button:hover{background:#f5f5f5}
+  .qty span{font-size:.85rem;min-width:24px;text-align:center;font-weight:600}
+  .remove-btn{background:none;border:none;color:#e63946;font-size:.75rem;cursor:pointer;padding:0;margin-top:.3rem;font-family:inherit}
+
+  .cart-foot{padding:1.2rem 1.5rem;border-top:1px solid #eee;background:#fafafa}
+  .total-row{display:flex;justify-content:space-between;margin-bottom:.4rem;font-size:.9rem}
+  .total-row.final{font-size:1.1rem;font-weight:700;margin:1rem 0;padding-top:.8rem;border-top:1px dashed #ddd}
+  .checkout-btn{background:#e63946;color:#fff;border:none;padding:.9rem;border-radius:8px;width:100%;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s}
+  .checkout-btn:hover{background:#c1121f}
+  .empty-cart{text-align:center;padding:3rem 1rem;color:#888}
+
+  /* ===== PRODUCT MODAL ===== */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:700;display:none;align-items:center;justify-content:center;padding:1rem}
+  .modal.show{display:flex}
+  .modal-content{background:#fff;border-radius:12px;max-width:800px;width:100%;max-height:90vh;overflow-y:auto;position:relative;display:grid;grid-template-columns:1fr 1fr}
+  .modal-img{background:#f0f0f0;aspect-ratio:3/4}
+  .modal-img img{width:100%;height:100%;object-fit:cover}
+  .modal-info{padding:1.5rem}
+  .modal-info h2{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:600;margin-bottom:.4rem}
+  .modal-info .brand{font-size:.78rem;color:#999;margin-bottom:.6rem}
+  .modal-info .price-row{margin-bottom:1rem}
+  .modal-info .price{font-size:1.5rem;font-weight:700;color:#e63946}
+  .modal-info .old-price{font-size:.95rem}
+  .modal-info .desc{color:#666;font-size:.88rem;margin-bottom:1rem;line-height:1.6}
+  .modal-label{font-size:.82rem;font-weight:600;margin-bottom:.5rem;color:#333}
+  .size-options{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+  .size-opt{border:1.5px solid #ddd;background:#fff;padding:.4rem 1rem;border-radius:6px;cursor:pointer;font-family:inherit;font-size:.85rem;font-weight:600;transition:.2s}
+  .size-opt:hover{border-color:#e63946}
+  .size-opt.active{background:#e63946;color:#fff;border-color:#e63946}
+  .color-options{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+  .color-opt{width:32px;height:32px;border-radius:50%;border:2px solid #ddd;cursor:pointer;transition:.2s;position:relative}
+  .color-opt.active{border-color:#e63946;transform:scale(1.1)}
+  .modal-close{position:absolute;top:.8rem;right:.8rem;background:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:2}
+  .modal-add{background:#e63946;color:#fff;border:none;padding:.9rem;border-radius:8px;width:100%;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s;margin-top:.5rem}
+  .modal-add:hover{background:#c1121f}
+
+  /* ===== TOAST ===== */
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:#222;color:#fff;padding:.8rem 1.4rem;border-radius:8px;font-size:.88rem;z-index:900;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  /* ===== FOOTER ===== */
+  footer{background:#1d3557;color:#cbd5e1;padding:2.5rem 1.5rem 1.5rem;margin-top:3rem}
+  .footer-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem}
+  footer h4{color:#fff;font-size:.95rem;margin-bottom:.8rem;font-weight:600}
+  footer a,footer p{font-size:.85rem;color:#cbd5e1;line-height:2;display:block}
+  footer a:hover{color:#e63946}
+  .footer-bottom{max-width:1300px;margin:2rem auto 0;padding-top:1rem;border-top:1px solid rgba(255,255,255,.1);text-align:center;font-size:.82rem}
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:768px){
+    .header-top{padding:.8rem 1rem;gap:.8rem}
+    .logo{font-size:1.2rem}
+    .search input{padding:.6rem .8rem .6rem 2.2rem;font-size:.85rem}
+    .icon-btn{padding:.4rem .5rem;font-size:.75rem}
+    .icon-btn .emoji{font-size:1.1rem}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.7rem}
+    .product-info{padding:.7rem .8rem .8rem}
+    .name{font-size:.82rem}
+    .price{font-size:.95rem}
+    .modal-content{grid-template-columns:1fr;max-height:85vh}
+    .modal-img{aspect-ratio:4/3}
+    .hero{padding:2rem 1rem}
+  }
+  @media(max-width:400px){
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .header-actions .icon-btn span:not(.emoji):not(.count){display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><b>নতুন</b> সারা দেশে ফ্রি ডেলিভারি — অর্ডার করুন এখনই!</div>
+
+<header>
+  <div class="header-top">
+    <div class="logo">Fashion<span>Hub</span></div>
+    <div class="search">
+      <input type="text" id="search-input" placeholder="জামা, শার্ট, পাঞ্জাবি খুঁজুন...">
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openCart()">
+        <span class="emoji">🛒</span>
+        <span>কার্ট</span>
+        <span class="count" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+  <div class="cat-nav">
+    <div class="cat-nav-inner" id="cat-nav"></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>নতুন কালেকশন ২০২৪</h1>
+    <p>প্রিমিয়াম কোয়ালিটি জামা ও পোশাক — সাশ্রয়ী দামে, ঘরে পৌঁছে যাবে</p>
+    <a class="btn" onclick="scrollToProducts()">এখনই কিনুন</a>
+  </div>
+</section>
+
+<div class="container">
+  <h2 class="section-title" id="products-title">সব পণ্য</h2>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="cart-panel" id="cart-panel">
+  <div class="cart-head">
+    <h2>আপনার কার্ট</h2>
+    <button onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot"></div>
+</aside>
+
+<!-- PRODUCT MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-content" id="modal-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>Fashion Hub BD</h4>
+      <p>প্রিমিয়াম জামা ও পোশাকের বিশ্বস্ত ঠিকানা। সারা বাংলাদেশে হোম ডেলিভারি।</p>
+    </div>
+    <div>
+      <h4>যোগাযোগ</h4>
+      <a href="https://wa.me/8801712345678">📱 WhatsApp: 01712345678</a>
+      <a href="https://facebook.com/yourpage">📘 Facebook</a>
+      <p>সকাল ৯টা — রাত ৯টা</p>
+    </div>
+    <div>
+      <h4>গ্রাহক সেবা</h4>
+      <a href="#">ডেলিভারি তথ্য</a>
+      <a href="#">রিটার্ন পলিসি</a>
+      <a href="#">সচরাচর জিজ্ঞাসা</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 Fashion Hub BD — সর্বস্বত্ব সংরক্ষিত</div>
+</footer>
+
+<script>
+// ============ PRODUCT DATA ============
+const PRODUCTS = [
+  {
+    id:1, name:"খাদি পাঞ্জাবি", brand:"Deshi Thread", price:1350, oldPrice:1650,
+    category:"পাঞ্জাবি", rating:4.5, reviews:128,
+    img:"https://images.unsplash.com/photo-1626497764746-6dc36546b388?w=600&q=80",
+    desc:"হাতে বোনা খাদি কটন, শ্বাস-প্রশ্বাসযোগ্য ও আরামদায়ক। সব সাইজে পাওয়া যায়।",
+    sizes:["S","M","L","XL","XXL"],
+    colors:[{name:"নীল",hex:"#1d3557"},{name:"সাদা",hex:"#f1faee"},{name:"কালো",hex:"#222"}]
+  },
+  {
+    id:2, name:"এমব্রয়ডারি কুর্তা", brand:"Ethnic Wear", price:1850,
+    category:"কুর্তা", rating:4.7, reviews:89,
+    img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&q=80",
+    desc:"হাতে করা সূক্ষ্ম এমব্রয়ডারি, উৎসবের জন্য বিশেষ ডিজাইন।",
+    sizes:["M","L","XL"],
+    colors:[{name:"মেরুন",hex:"#800f2f"},{name:"গোল্ড",hex:"#d4a574"},{name:"ব্লু",hex:"#03045e"}]
+  },
+  {
+    id:3, name:"অক্সফোর্ড শার্ট", brand:"Formal Line", price:1150,
+    category:"শার্ট", rating:4.3, reviews:156,
+    img:"https://images.unsplash.com/photo-1596755094514-f3c5d4ef1a0a?w=600&q=80",
+    desc:"প্রিমিয়াম অক্সফোর্ড কটন, ফরমাল লুকের জন্য পারফেক্ট।",
+    sizes:["M","L","XL","XXL"],
+    colors:[{name:"সাদা",hex:"#fff"},{name:"আকাশি",hex:"#90e0ef"},{name:"কালো",hex:"#222"}]
+  },
+  {
+    id:4, name:"লিনেন পাঞ্জাবি", brand:"Deshi Thread", price:1550, oldPrice:1900,
+    category:"পাঞ্জাবি", rating:4.6, reviews:203,
+    img:"https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&q=80",
+    desc:"প্রাকৃতিক লিনেন, গরমে আরামদায়ক, ঘাম শুষে নেয়।",
+    sizes:["S","M","L","XL"],
+    colors:[{name:"বেইজ",hex:"#e8dcc5"},{name:"সবুজ",hex:"#2d6a4f"},{name:"নীল",hex:"#1d3557"}]
+  },
+  {
+    id:5, name:"ক্যাজুয়াল শার্ট", brand:"Daily Wear", price:950,
+    category:"শার্ট", rating:4.2, reviews:78,
+    img:"https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&q=80",
+    desc:"রোজকার ব্যবহারের জন্য নরম কটন, সহজে ইস্ত্রি হয়।",
+    sizes:["M","L","XL","XXL"],
+    colors:[{name:"গ্রে",hex:"#6c757d"},{name:"মেরুন",hex:"#800f2f"},{name:"সবুজ",hex:"#2d6a4f"}]
+  },
+  {
+    id:6, name:"সিল্ক পাঞ্জাবি", brand:"Premium Line", price:2450,
+    category:"পাঞ্জাবি", rating:4.9, reviews:67,
+    img:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+    desc:"সিল্ক ও কটনের মিশ্রণ, বিশেষ অনুষ্ঠানের জন্য অসাধারণ।",
+    sizes:["M","L","XL"],
+    colors:[{name:"গোল্ড",hex:"#d4a574"},{name:"নেভি",hex:"#14213d"},{name:"মেরুন",hex:"#800f2f"}]
+  },
+  {
+    id:7, name:"কটন টি-শার্ট", brand:"Casual Co", price:550, oldPrice:750,
+    category:"টি-শার্ট", rating:4.4, reviews:312,
+    img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
+    desc:"হালকা কটন টি-শার্ট, গরমের জন্য আরামদায়ক।",
+    sizes:["S","M","L","XL","XXL"],
+    colors:[{name:"সাদা",hex:"#fff"},{name:"কালো",hex:"#222"},{name:"নীল",hex:"#0077b6"}]
+  },
+  {
+    id:8, name:"ডেনিম জ্যাকেট", brand:"Winter Line", price:1850,
+    category:"জ্যাকেট", rating:4.6, reviews:94,
+    img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80",
+    desc:"প্রিমিয়াম ডেনিম জ্যাকেট, শীতের জন্য পারফেক্ট।",
+    sizes:["M","L","XL"],
+    colors:[{name:"ব্লু",hex:"#3a86ff"},{name:"কালো",hex:"#222"}]
+  }
+];
+
+const CATEGORIES = ["সব","পাঞ্জাবি","কুর্তা","শার্ট","টি-শার্ট","জ্যাকেট"];
+const WA_NUMBER = "8801712345678";
+
+// ============ STATE ============
+let cart = JSON.parse(localStorage.getItem("cart") || "[]");
+let activeCategory = "সব";
+let searchQuery = "";
+
+// ============ HELPERS ============
+function saveCart(){ localStorage.setItem("cart", JSON.stringify(cart)); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove("show"), 2000);
+}
+function formatTk(n){ return "৳" + n.toLocaleString("en-IN"); }
+
+// ============ CATEGORIES ============
+function renderCategories(){
+  const nav = document.getElementById("cat-nav");
+  nav.innerHTML = CATEGORIES.map(c => 
+    `<a class="${c===activeCategory?'active':''}" onclick="setCategory('${c}')">${c}</a>`
+  ).join("");
+}
+function setCategory(c){
+  activeCategory = c;
+  renderCategories();
+  renderProducts();
+  document.getElementById("products-title").textContent = c === "সব" ? "সব পণ্য" : c;
+}
+
+// ============ PRODUCTS GRID ============
+function renderProducts(){
+  const grid = document.getElementById("grid");
+  let filtered = PRODUCTS;
+  if(activeCategory !== "সব") filtered = filtered.filter(p => p.category === activeCategory);
+  if(searchQuery) filtered = filtered.filter(p => 
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    p.brand.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  if(!filtered.length){
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#888">কোনো পণ্য পাওয়া যায়নি</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const discount = p.oldPrice ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
+    const stars = "★".repeat(Math.round(p.rating)) + "☆".repeat(5 - Math.round(p.rating));
+    return `
+      <div class="product" onclick="openModal(${p.id})">
+        <div class="product-img">
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+          ${discount ? `<span class="discount-badge">-${discount}%</span>` : ""}
+          ${!p.oldPrice && p.id <= 2 ? `<span class="new-badge">নতুন</span>` : ""}
+          <button class="wish-btn" onclick="event.stopPropagation(); this.classList.toggle('active'); this.textContent = this.classList.contains('active') ? '❤️' : '🤍'">🤍</button>
+        </div>
+        <div class="product-info">
+          <div class="brand">${p.brand}</div>
+          <div class="name">${p.name}</div>
+          <div class="price-row">
+            <span class="price">${formatTk(p.price)}</span>
+            ${p.oldPrice ? `<span class="old-price">${formatTk(p.oldPrice)}</span>` : ""}
+          </div>
+          <div class="rating">
+            <span class="star">${stars}</span>
+            <span>${p.rating}</span>
+            <span class="count">(${p.reviews})</span>
+          </div>
+          <div class="size-row">
+            ${p.sizes.slice(0,4).map(s => `<span class="size-chip">${s}</span>`).join("")}
+            ${p.sizes.length > 4 ? `<span class="size-chip">+${p.sizes.length-4}</span>` : ""}
+          </div>
+          <button class="add-btn" onclick="event.stopPropagation(); quickAdd(${p.id})">কার্টে যোগ করুন</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ============ QUICK ADD (default size) ============
+function quickAdd(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  addToCart(p, p.sizes[Math.floor(p.sizes.length/2)], p.colors[0].name);
+}
+
+// ============ CART ============
+function addToCart(product, size, color){
+  const key = `${product.id}_${size}_${color}`;
+  const existing = cart.find(i => i.key === key);
+  if(existing) existing.qty++;
+  else cart.push({
+    key,
+    id: product.id,
+    name: product.name,
+    img: product.img,
+    price: product.price,
+    size,
+    color,
+    qty: 1
+  });
+  saveCart();
+  updateCartUI();
+  toast(`"${product.name}" কার্টে যোগ হয়েছে`);
+}
+
+function updateCartUI(){
+  const count = cart.reduce((s,i)=>s+i.qty, 0);
+  document.getElementById("cart-count").textContent = count;
+  renderCartBody();
+  renderCartFoot();
+}
+
+function renderCartBody(){
+  const body = document.getElementById("cart-body");
+  if(!cart.length){
+    body.innerHTML = `<div class="empty-cart">
+      <div style="font-size:3rem;margin-bottom:.5rem">🛒</div>
+      <p>কার্ট খালি</p>
+      <p style="font-size:.85rem;margin-top:.5rem">পছন্দের জামা যোগ করুন</p>
+    </div>`;
+    return;
+  }
+  body.innerHTML = cart.map((it, idx) => `
+    <div class="cart-item">
+      <img src="${it.img}" alt="${it.name}">
+      <div class="cart-item-info">
+        <h4>${it.name}</h4>
+        <div class="meta">সাইজ: ${it.size} • রঙ: ${it.color}</div>
+        <div class="ci-price">${formatTk(it.price * it.qty)}</div>
+        <div class="qty">
+          <button onclick="changeQty(${idx},-1)">−</button>
+          <span>${it.qty}</span>
+          <button onclick="changeQty(${idx},1)">+</button>
+        </div>
+        <button class="remove-btn" onclick="removeFromCart(${idx})">মুছুন</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderCartFoot(){
+  const foot = document.getElementById("cart-foot");
+  if(!cart.length){ foot.innerHTML = ""; return; }
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+  const delivery = subtotal >= 2000 ? 0 : 60;
+  const total = subtotal + delivery;
+  foot.innerHTML = `
+    <div class="total-row"><span>সাবটোটাল</span><span>${formatTk(subtotal)}</span></div>
+    <div class="total-row"><span>ডেলিভারি চার্জ</span><span>${delivery ? formatTk(delivery) : "ফ্রি"}</span></div>
+    <div class="total-row final"><span>মোট</span><span>${formatTk(total)}</span></div>
+    <button class="checkout-btn" onclick="checkoutWA()">WhatsApp-এ অর্ডার করুন</button>
+  `;
+}
+
+function changeQty(idx, delta){
+  cart[idx].qty += delta;
+  if(cart[idx].qty <= 0) cart.splice(idx, 1);
+  saveCart();
+  updateCartUI();
+}
+function removeFromCart(idx){
+  cart.splice(idx, 1);
+  saveCart();
+  updateCartUI();
+}
+
+// ============ CHECKOUT VIA WHATSAPP ============
+function checkoutWA(){
+  if(!cart.length) return;
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+  const delivery = subtotal >= 2000 ? 0 : 60;
+  const total = subtotal + delivery;
+  let msg = "🛍️ *নতুন অর্ডার*\n\n";
+  cart.forEach((it,i) => {
+    msg += `${i+1}. ${it.name}\n   সাইজ: ${it.size} | রঙ: ${it.color}\n   ${it.qty} × ${formatTk(it.price)} = ${formatTk(it.price*it.qty)}\n\n`;
+  });
+  msg += `সাবটোটাল: ${formatTk(subtotal)}\n`;
+  msg += `ডেলিভারি: ${delivery ? formatTk(delivery) : "ফ্রি"}\n`;
+  msg += `*মোট: ${formatTk(total)}*\n\n`;
+  msg += "নাম:\nঠিকানা:\nফোন:";
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+// ============ CART PANEL ============
+function openCart(){
+  document.getElementById("cart-panel").classList.add("show");
+  document.getElementById("overlay").classList.add("show");
+  document.body.style.overflow = "hidden";
+  renderCartBody();
+  renderCartFoot();
+}
+function closeCart(){
+  document.getElementById("cart-panel").classList.remove("show");
+  document.getElementById("overlay").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+// ============ PRODUCT MODAL ============
+let currentProduct = null;
+let selectedSize = null;
+let selectedColor = null;
+
+function openModal(id){
+  currentProduct = PRODUCTS.find(p => p.id === id);
+  selectedSize = currentProduct.sizes[0];
+  selectedColor = currentProduct.colors[0].name;
+  renderModal();
+  document.getElementById("modal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function renderModal(){
+  const p = currentProduct;
+  const discount = p.oldPrice ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
+  document.getElementById("modal-content").innerHTML = `
+    <div class="modal-img"><img src="${p.img}" alt="${p.name}"></div>
+    <div class="modal-info">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="brand">${p.brand}</div>
+      <h2>${p.name}</h2>
+      <div class="price-row">
+        <span class="price">${formatTk(p.price)}</span>
+        ${p.oldPrice ? `<span class="old-price">${formatTk(p.oldPrice)}</span>` : ""}
+        ${discount ? `<span style="background:#e63946;color:#fff;font-size:.7rem;padding:.15rem .4rem;border-radius:4px">-${discount}%</span>` : ""}
+      </div>
+      <div class="rating" style="margin-bottom:1rem">
+        <span class="star">${"★".repeat(Math.round(p.rating))}${"☆".repeat(5-Math.round(p.rating))}</span>
+        <span>${p.rating}</span> <span class="count">(${p.reviews} রিভিউ)</span>
+      </div>
+      <p class="desc">${p.desc}</p>
+
+      <div class="modal-label">সাইজ নির্বাচন করুন</div>
+      <div class="size-options">
+        ${p.sizes.map(s => `<button class="size-opt ${s===selectedSize?'active':''}" onclick="selectSize('${s}')">${s}</button>`).join("")}
+      </div>
+
+      <div class="modal-label">রঙ নির্বাচন করুন</div>
+      <div class="color-options">
+        ${p.colors.map(c => `<button class="color-opt ${c.name===selectedColor?'active':''}" style="background:${c.hex}" title="${c.name}" onclick="selectColor('${c.name}')"></button>`).join("")}
+      </div>
+
+      <button class="modal-add" onclick="addFromModal()">কার্টে যোগ করুন</button>
+    </div>
+  `;
+}
+function selectSize(s){ selectedSize = s; renderModal(); }
+function selectColor(c){ selectedColor = c; renderModal(); }
+function addFromModal(){
+  addToCart(currentProduct, selectedSize, selectedColor);
+  closeModal();
+  openCart();
+}
+function closeModal(){
+  document.getElementById("modal").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+// ============ SEARCH ============
+document.getElementById("search-input").addEventListener("input", e => {
+  searchQuery = e.target.value;
+  renderProducts();
+});
+
+// ============ SCROLL ============
+function scrollToProducts(){
+  document.getElementById("products-title").scrollIntoView({behavior:"smooth"});
+}
+
+// ============ INIT ============
+renderCategories();
+renderProducts();
+updateCartUI();
+</script>
+
+</body>
+</html>
