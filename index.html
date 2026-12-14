@@ -47,8 +47,6 @@
 
   /* ===== MAIN CONTAINER ===== */
   .container{max-width:1300px;margin:0 auto;padding:1.5rem}
-
-  /* ===== CATEGORIES ROW ===== */
   .section-title{font-family:'Poppins',sans-serif;font-size:1.2rem;font-weight:600;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:.5rem}
   .section-title::before{content:'';width:4px;height:20px;background:#e63946;border-radius:2px}
 
@@ -109,6 +107,32 @@
   .checkout-btn{background:#e63946;color:#fff;border:none;padding:.9rem;border-radius:8px;width:100%;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;transition:.2s}
   .checkout-btn:hover{background:#c1121f}
   .empty-cart{text-align:center;padding:3rem 1rem;color:#888}
+
+  /* ===== CHECKOUT FORM ===== */
+  .checkout-form{display:flex;flex-direction:column;gap:.8rem}
+  .checkout-form label{font-size:.82rem;font-weight:600;color:#333;display:block}
+  .checkout-form input,.checkout-form textarea,.checkout-form select{
+    width:100%;padding:.7rem .9rem;border:1px solid #ddd;border-radius:8px;
+    font-family:inherit;font-size:.92rem;background:#fff;margin-top:.25rem;
+  }
+  .checkout-form input:focus,.checkout-form textarea:focus,.checkout-form select:focus{
+    outline:2px solid #e63946;border-color:transparent;
+  }
+  .checkout-form textarea{resize:vertical;min-height:70px}
+  .payment-opts{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.25rem}
+  .payment-opt{flex:1;min-width:100px;border:1.5px solid #ddd;background:#fff;padding:.6rem .4rem;
+    border-radius:8px;cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:600;
+    transition:.2s;text-align:center}
+  .payment-opt:hover{border-color:#e63946}
+  .payment-opt.active{background:#e63946;color:#fff;border-color:#e63946}
+  .order-success{text-align:center;padding:1.5rem .5rem}
+  .order-success .tick{font-size:3rem;margin-bottom:.5rem}
+  .order-success h3{font-family:'Poppins',sans-serif;font-size:1.1rem;margin-bottom:.4rem;color:#2a9d8f}
+  .order-success p{font-size:.85rem;color:#666;line-height:1.7}
+  .order-success .order-id{background:#f0f0f0;padding:.3rem .6rem;border-radius:6px;
+    font-family:'Poppins',sans-serif;font-size:.85rem;display:inline-block;margin:.4rem 0}
+  .back-cart-btn{background:none;border:none;color:#e63946;font-family:inherit;font-size:.85rem;
+    cursor:pointer;padding:.4rem 0;display:flex;align-items:center;gap:.3rem;margin-bottom:.6rem}
 
   /* ===== PRODUCT MODAL ===== */
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:700;display:none;align-items:center;justify-content:center;padding:1rem}
@@ -208,7 +232,7 @@
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
 <aside class="cart-panel" id="cart-panel">
   <div class="cart-head">
-    <h2>আপনার কার্ট</h2>
+    <h2 id="cart-title">আপনার কার্ট</h2>
     <button onclick="closeCart()">×</button>
   </div>
   <div class="cart-body" id="cart-body"></div>
@@ -321,6 +345,7 @@ const WA_NUMBER = "8801712345678";
 let cart = JSON.parse(localStorage.getItem("cart") || "[]");
 let activeCategory = "সব";
 let searchQuery = "";
+let checkoutData = { name:"", phone:"", address:"", payment:"cod" };
 
 // ============ HELPERS ============
 function saveCart(){ localStorage.setItem("cart", JSON.stringify(cart)); }
@@ -396,7 +421,7 @@ function renderProducts(){
   }).join("");
 }
 
-// ============ QUICK ADD (default size) ============
+// ============ QUICK ADD ============
 function quickAdd(id){
   const p = PRODUCTS.find(x => x.id === id);
   addToCart(p, p.sizes[Math.floor(p.sizes.length/2)], p.colors[0].name);
@@ -408,14 +433,8 @@ function addToCart(product, size, color){
   const existing = cart.find(i => i.key === key);
   if(existing) existing.qty++;
   else cart.push({
-    key,
-    id: product.id,
-    name: product.name,
-    img: product.img,
-    price: product.price,
-    size,
-    color,
-    qty: 1
+    key, id: product.id, name: product.name, img: product.img,
+    price: product.price, size, color, qty: 1
   });
   saveCart();
   updateCartUI();
@@ -427,6 +446,7 @@ function updateCartUI(){
   document.getElementById("cart-count").textContent = count;
   renderCartBody();
   renderCartFoot();
+  document.getElementById("cart-title").textContent = "আপনার কার্ট";
 }
 
 function renderCartBody(){
@@ -467,7 +487,7 @@ function renderCartFoot(){
     <div class="total-row"><span>সাবটোটাল</span><span>${formatTk(subtotal)}</span></div>
     <div class="total-row"><span>ডেলিভারি চার্জ</span><span>${delivery ? formatTk(delivery) : "ফ্রি"}</span></div>
     <div class="total-row final"><span>মোট</span><span>${formatTk(total)}</span></div>
-    <button class="checkout-btn" onclick="checkoutWA()">WhatsApp-এ অর্ডার করুন</button>
+    <button class="checkout-btn" onclick="openCheckout()">চেকআউট করুন →</button>
   `;
 }
 
@@ -483,21 +503,120 @@ function removeFromCart(idx){
   updateCartUI();
 }
 
-// ============ CHECKOUT VIA WHATSAPP ============
-function checkoutWA(){
+// ============ CHECKOUT (IN-SITE) ============
+function openCheckout(){
   if(!cart.length) return;
+  document.getElementById("cart-title").textContent = "চেকআউট";
+  document.getElementById("cart-body").innerHTML = renderCheckoutForm();
+  document.getElementById("cart-foot").innerHTML = "";
+}
+
+function renderCheckoutForm(){
   const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
   const delivery = subtotal >= 2000 ? 0 : 60;
   const total = subtotal + delivery;
-  let msg = "🛍️ *নতুন অর্ডার*\n\n";
-  cart.forEach((it,i) => {
-    msg += `${i+1}. ${it.name}\n   সাইজ: ${it.size} | রঙ: ${it.color}\n   ${it.qty} × ${formatTk(it.price)} = ${formatTk(it.price*it.qty)}\n\n`;
+  return `
+    <button class="back-cart-btn" onclick="backToCart()">← কার্টে ফিরুন</button>
+    <div style="background:#fafafa;border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem">
+      <div class="total-row"><span>সাবটোটাল</span><span>${formatTk(subtotal)}</span></div>
+      <div class="total-row"><span>ডেলিভারি</span><span>${delivery ? formatTk(delivery) : "ফ্রি"}</span></div>
+      <div class="total-row final" style="margin:.5rem 0 0;padding-top:.5rem"><span>মোট</span><span>${formatTk(total)}</span></div>
+    </div>
+    <div class="checkout-form">
+      <label>আপনার নাম *
+        <input id="co-name" type="text" placeholder="পুরো নাম" value="${checkoutData.name}">
+      </label>
+      <label>মোবাইল নম্বর *
+        <input id="co-phone" type="tel" placeholder="01XXXXXXXXX" value="${checkoutData.phone}">
+      </label>
+      <label>ঠিকানা *
+        <textarea id="co-address" placeholder="বাসা, রোড, এলাকা, জেলা">${checkoutData.address}</textarea>
+      </label>
+      <label>পেমেন্ট পদ্ধতি
+        <div class="payment-opts">
+          <button type="button" class="payment-opt ${checkoutData.payment==='cod'?'active':''}" onclick="setPayment('cod')">ক্যাশ অন ডেলিভারি</button>
+          <button type="button" class="payment-opt ${checkoutData.payment==='bkash'?'active':''}" onclick="setPayment('bkash')">bKash</button>
+          <button type="button" class="payment-opt ${checkoutData.payment==='nagad'?'active':''}" onclick="setPayment('nagad')">Nagad</button>
+        </div>
+      </label>
+      <button class="checkout-btn" onclick="submitOrder()">অর্ডার নিশ্চিত করুন</button>
+      <p style="font-size:.75rem;color:#888;text-align:center;margin-top:.4rem">অর্ডার নিশ্চিত করলে আমরা শীঘ্রই ফোনে যোগাযোগ করব</p>
+    </div>
+  `;
+}
+
+function setPayment(m){
+  checkoutData.name = document.getElementById("co-name").value;
+  checkoutData.phone = document.getElementById("co-phone").value;
+  checkoutData.address = document.getElementById("co-address").value;
+  checkoutData.payment = m;
+  document.getElementById("cart-body").innerHTML = renderCheckoutForm();
+}
+
+function backToCart(){
+  document.getElementById("cart-title").textContent = "আপনার কার্ট";
+  renderCartBody();
+  renderCartFoot();
+}
+
+function submitOrder(){
+  const name = document.getElementById("co-name").value.trim();
+  const phone = document.getElementById("co-phone").value.trim();
+  const address = document.getElementById("co-address").value.trim();
+
+  if(!name){ toast("নাম লিখুন"); document.getElementById("co-name").focus(); return; }
+  if(!/^01[0-9]{9}$/.test(phone)){ toast("সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"); document.getElementById("co-phone").focus(); return; }
+  if(!address){ toast("ঠিকানা লিখুন"); document.getElementById("co-address").focus(); return; }
+
+  const orderId = "FH" + Date.now().toString().slice(-6);
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+  const delivery = subtotal >= 2000 ? 0 : 60;
+  const total = subtotal + delivery;
+
+  // অর্ডার localStorage-এ সংরক্ষণ
+  const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+  orders.push({
+    id: orderId,
+    date: new Date().toISOString(),
+    customer: { name, phone, address },
+    payment: checkoutData.payment,
+    items: cart.map(it => ({ name:it.name, size:it.size, color:it.color, qty:it.qty, price:it.price })),
+    subtotal, delivery, total,
+    status: "new"
   });
-  msg += `সাবটোটাল: ${formatTk(subtotal)}\n`;
-  msg += `ডেলিভারি: ${delivery ? formatTk(delivery) : "ফ্রি"}\n`;
-  msg += `*মোট: ${formatTk(total)}*\n\n`;
-  msg += "নাম:\nঠিকানা:\nফোন:";
-  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+  localStorage.setItem("orders", JSON.stringify(orders));
+
+  // WhatsApp মেসেজ তৈরি
+  let waMsg = `🛍️ *নতুন অর্ডার #${orderId}*\n\n`;
+  waMsg += `👤 ${name}\n📞 ${phone}\n📍 ${address}\n💳 ${checkoutData.payment === 'cod' ? 'ক্যাশ অন ডেলিভারি' : checkoutData.payment}\n\n`;
+  cart.forEach((it,i) => {
+    waMsg += `${i+1}. ${it.name} (${it.size}, ${it.color}) × ${it.qty} = ${formatTk(it.price*it.qty)}\n`;
+  });
+  waMsg += `\nসাবটোটাল: ${formatTk(subtotal)}\nডেলিভারি: ${delivery ? formatTk(delivery) : "ফ্রি"}\n*মোট: ${formatTk(total)}*`;
+  const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+
+  // কার্ট খালি
+  cart = [];
+  saveCart();
+  updateCartUI();
+
+  // সফল পেজ
+  document.getElementById("cart-title").textContent = "অর্ডার সফল";
+  document.getElementById("cart-body").innerHTML = `
+    <div class="order-success">
+      <div class="tick">✅</div>
+      <h3>অর্ডার সফল হয়েছে!</h3>
+      <div class="order-id">অর্ডার নম্বর: #${orderId}</div>
+      <p>ধন্যবাদ <b>${name}</b>!<br>আমরা শীঘ্রই <b>${phone}</b> নম্বরে যোগাযোগ করব।</p>
+      <p style="margin-top:1rem">মোট: <b>${formatTk(total)}</b><br>পেমেন্ট: <b>${checkoutData.payment === 'cod' ? 'ক্যাশ অন ডেলিভারি' : checkoutData.payment}</b></p>
+      <a href="${waLink}" target="_blank" style="display:inline-block;margin-top:1.2rem;background:#25D366;color:#fff;padding:.7rem 1.4rem;border-radius:8px;font-weight:600;font-size:.9rem;text-decoration:none">📱 WhatsApp-এ কনফার্ম করুন</a>
+      <button onclick="closeCart(); backToCart();" style="display:block;margin:1rem auto 0;background:none;border:1px solid #ddd;padding:.6rem 1.2rem;border-radius:8px;font-family:inherit;font-size:.85rem;cursor:pointer;color:#555">আরও কিনুন</button>
+    </div>
+  `;
+  document.getElementById("cart-foot").innerHTML = "";
+
+  // checkoutData রিসেট
+  checkoutData = { name:"", phone:"", address:"", payment:"cod" };
 }
 
 // ============ CART PANEL ============
@@ -505,6 +624,7 @@ function openCart(){
   document.getElementById("cart-panel").classList.add("show");
   document.getElementById("overlay").classList.add("show");
   document.body.style.overflow = "hidden";
+  document.getElementById("cart-title").textContent = "আপনার কার্ট";
   renderCartBody();
   renderCartFoot();
 }
